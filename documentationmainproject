@@ -1,0 +1,846 @@
+# CareConnect — Technical Documentation
+
+> **CareConnect** is a full-stack HR & Wellness Portal built with the MERN stack (MongoDB, Express, React, Node.js). It provides employee self-service tools (leaves, tickets, wellness appointments) and a separate admin panel for managing the organisation.
+
+---
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Tech Stack & Dependencies](#2-tech-stack--dependencies)
+3. [Project Structure](#3-project-structure)
+4. [Getting Started](#4-getting-started)
+5. [Environment Variables](#5-environment-variables)
+6. [Frontend Architecture](#6-frontend-architecture)
+   - 6.1 [Routing](#61-routing)
+   - 6.2 [Auth Context](#62-auth-context)
+   - 6.3 [API Service Layer](#63-api-service-layer)
+   - 6.4 [Pages — Employee](#64-pages--employee)
+   - 6.5 [Pages — Admin](#65-pages--admin)
+   - 6.6 [Components & Layouts](#66-components--layouts)
+7. [Backend Architecture](#7-backend-architecture)
+   - 7.1 [Server Entry Point](#71-server-entry-point)
+   - 7.2 [Middleware](#72-middleware)
+   - 7.3 [Database Schemas](#73-database-schemas)
+8. [API Reference](#8-api-reference)
+   - 8.1 [Authentication](#81-authentication)
+   - 8.2 [Users](#82-users)
+   - 8.3 [Leaves](#83-leaves)
+   - 8.4 [HR Tickets](#84-hr-tickets)
+   - 8.5 [Appointments](#85-appointments)
+   - 8.6 [Dashboard](#86-dashboard)
+   - 8.7 [Static / Reference Data](#87-static--reference-data)
+9. [Authentication Flow](#9-authentication-flow)
+10. [Role & Permission Model](#10-role--permission-model)
+11. [Data Models (Schemas)](#11-data-models-schemas)
+12. [Frontend ↔ Backend Data Flow](#12-frontend--backend-data-flow)
+13. [Enum / Dropdown Reference](#13-enum--dropdown-reference)
+
+---
+
+## 1. Project Overview
+
+| Attribute | Value |
+|---|---|
+| **App Name** | CareConnect |
+| **Version** | 2.0.0 |
+| **Type** | HR & Employee Wellness Portal |
+| **Roles** | `employee`, `admin` |
+| **Frontend Port** | `3000` (Vite dev server) |
+| **Backend Port** | `9000` (Express) |
+| **Database** | MongoDB (via Mongoose) |
+
+### Key Features
+
+| Feature | Employee | Admin |
+|---|---|---|
+| Dashboard with stats | ✅ | ✅ |
+| Leave application & tracking | ✅ | Review / Approve / Reject |
+| HR Ticket submission | ✅ | Manage & resolve |
+| Wellness appointment booking | ✅ | View & update status |
+| Resource / knowledge base | ✅ | — |
+| Employee management | — | ✅ CRUD |
+| Announcements | View | ✅ Create / Delete |
+| Analytics overview | — | ✅ |
+
+---
+
+## 2. Tech Stack & Dependencies
+
+### Frontend (`/` — root)
+
+| Package | Version | Purpose |
+|---|---|---|
+| `react` | ^19.2 | UI library |
+| `react-dom` | ^19.2 | DOM rendering |
+| `react-router-dom` | ^7.15 | Client-side routing |
+| `axios` | ^1.16 | HTTP client |
+| `react-hot-toast` | ^2.6 | Toast notifications |
+| `lucide-react` | ^1.14 | Icon set |
+| `date-fns` | ^4.1 | Date utilities |
+| `recharts` | ^3.8 | Charts / analytics |
+| `framer-motion` | ^12.38 | Animations |
+| `react-hook-form` | ^7.75 | Form management |
+| `vite` | ^8.0 | Build tool / dev server |
+| `@vitejs/plugin-react` | ^6.0 | Vite React plugin |
+
+### Backend (`/backend`)
+
+| Package | Version | Purpose |
+|---|---|---|
+| `express` | ^5.2 | Web framework |
+| `mongoose` | ^9.6 | MongoDB ODM |
+| `bcryptjs` | ^3.0 | Password hashing |
+| `jsonwebtoken` | ^9.0 | JWT auth tokens |
+| `dotenv` | ^17.4 | Environment config |
+| `cors` | ^2.8 | Cross-origin requests |
+| `nodemon` | ^3.1 | Dev auto-restart |
+| `multer` | ^2.1 | File uploads (available) |
+| `uuid` | ^14.0 | Unique ID generation |
+
+---
+
+## 3. Project Structure
+
+```
+main project/
+├── index.html                  # Vite HTML entry
+├── vite.config.js              # Vite config + API proxy
+├── package.json                # Frontend dependencies
+├── tsconfig.json
+│
+├── src/
+│   ├── main.jsx                # React entry point
+│   ├── App.jsx                 # Root router
+│   ├── index.css               # Global design system styles
+│   ├── style.css               # Additional styles
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx     # Auth state + login/logout/refresh
+│   │
+│   ├── routes/
+│   │   └── ProtectedRoute.jsx  # ProtectedRoute + PublicRoute guards
+│   │
+│   ├── layouts/
+│   │   └── AppLayout.jsx       # Shell: Sidebar + Topbar + <Outlet>
+│   │
+│   ├── components/
+│   │   └── Sidebar.jsx         # Navigation sidebar
+│   │
+│   ├── services/
+│   │   └── api.js              # Axios instance + all API modules
+│   │
+│   └── pages/
+│       ├── LoginPage.jsx
+│       ├── DashboardPage.jsx
+│       ├── LeavesPage.jsx
+│       ├── TicketsPage.jsx
+│       ├── AppointmentsPage.jsx
+│       ├── ResourcesPage.jsx
+│       └── admin/
+│           ├── AdminDashboard.jsx
+│           ├── EmployeesPage.jsx
+│           ├── AdminLeavesPage.jsx
+│           ├── AdminTicketsPage.jsx
+│           ├── AdminAppointmentsPage.jsx
+│           └── AnnouncementsPage.jsx
+│
+└── backend/
+    ├── server.js               # Express app + static routes
+    ├── db.json                 # Flat-file data (counselors, resources, etc.)
+    ├── seed.js                 # DB seed script
+    ├── .env                    # Secrets (not committed)
+    │
+    ├── schema/                 # Mongoose models
+    │   ├── userSchema.js
+    │   ├── leaveSchema.js
+    │   ├── ticketSchema.js
+    │   └── appointmentSchema.js
+    │
+    ├── middleware/
+    │   └── userAuthorization.js  # JWT verify + adminOnly guard
+    │
+    ├── functions/              # Route handler logic
+    │   ├── authenticationFunction.js
+    │   ├── userFunction.js
+    │   ├── leaveFunction.js
+    │   ├── hrTicketFunction.js
+    │   ├── appointmentFunction.js
+    │   └── dashboardFunction.js
+    │
+    └── routes/                 # Express routers
+        ├── authenticationRoute.js
+        ├── userRoutes.js
+        ├── leaveRoutes.js
+        ├── hrTicketRoutes.js
+        ├── appointmentRoutes.js
+        └── dashboardRoutes.js
+```
+
+---
+
+## 4. Getting Started
+
+### Prerequisites
+- Node.js ≥ 18
+- MongoDB running locally (`mongod`) or a MongoDB Atlas URI
+
+### 1 — Install dependencies
+
+```bash
+# Frontend
+npm install
+
+# Backend
+cd backend
+npm install
+```
+
+### 2 — Configure environment
+
+Create `backend/.env` (see [Section 5](#5-environment-variables)).
+
+### 3 — Seed the database (optional)
+
+```bash
+cd backend
+node seed.js
+```
+
+### 4 — Start development servers
+
+```bash
+# Terminal 1 — Frontend (port 3000)
+npm run dev
+
+# Terminal 2 — Backend (port 9000)
+cd backend
+nodemon server.js
+```
+
+> The Vite dev server proxies all `/api/*` requests to `http://localhost:9000`, so no CORS issues during development.
+
+### 5 — Access the app
+
+| URL | Description |
+|---|---|
+| `http://localhost:3000` | Frontend |
+| `http://localhost:9000/api/health` | Backend health check |
+
+### Default credentials (seeded)
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@careconnect.com` | `admin123` |
+| Employee | `john@careconnect.com` | `john123` |
+| Employee | `sarah@careconnect.com` | `sarah123` |
+| Employee | `mike@careconnect.com` | `mike123` |
+
+---
+
+## 5. Environment Variables
+
+File: `backend/.env`
+
+| Variable | Description | Example |
+|---|---|---|
+| `MONGO` | MongoDB connection string | `mongodb://localhost:27017/careconnect` |
+| `ACCESS_SECRET_KEY` | JWT access token secret | `any-long-random-string` |
+| `REFRESH_SECRET_KEY` | JWT refresh token secret | `another-long-random-string` |
+| `PORT` | Backend port (optional, default 9000) | `9000` |
+
+> [!CAUTION]
+> Never commit `.env` to version control. It is listed in `.gitignore`.
+
+---
+
+## 6. Frontend Architecture
+
+### 6.1 Routing
+
+Defined in [`App.jsx`](file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/App.jsx).
+
+```
+/login                   → LoginPage          (PublicRoute — redirects logged-in users)
+/dashboard               → DashboardPage      (ProtectedRoute)
+/leaves                  → LeavesPage         (ProtectedRoute)
+/tickets                 → TicketsPage        (ProtectedRoute)
+/appointments            → AppointmentsPage   (ProtectedRoute)
+/resources               → ResourcesPage      (ProtectedRoute)
+/admin                   → AdminDashboard     (ProtectedRoute + adminOnly)
+/admin/employees         → EmployeesPage      (ProtectedRoute + adminOnly)
+/admin/leaves            → AdminLeavesPage    (ProtectedRoute + adminOnly)
+/admin/tickets           → AdminTicketsPage   (ProtectedRoute + adminOnly)
+/admin/appointments      → AdminAppointmentsPage (ProtectedRoute + adminOnly)
+/admin/announcements     → AnnouncementsPage  (ProtectedRoute + adminOnly)
+/ or *                   → redirect to /dashboard
+```
+
+**Route Guards** ([`ProtectedRoute.jsx`](file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/routes/ProtectedRoute.jsx)):
+
+- **`ProtectedRoute`** — redirects unauthenticated users to `/login`. With `adminOnly` prop, also redirects non-admin users to `/dashboard`.
+- **`PublicRoute`** — redirects already-logged-in users to `/dashboard`.
+
+### 6.2 Auth Context
+
+[`AuthContext.jsx`](file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/context/AuthContext.jsx) wraps the entire app and exposes:
+
+| Value / Method | Description |
+|---|---|
+| `user` | Current user object (or `null`) |
+| `loading` | `true` while rehydrating from localStorage |
+| `login(email, password)` | Calls `/api/auth/login`, stores tokens + user in localStorage |
+| `logout()` | Calls `/api/auth/logout`, clears localStorage |
+| `refreshUser()` | Re-fetches user profile from `/api/auth/me` |
+
+**Token storage keys in `localStorage`:**
+
+| Key | Contents |
+|---|---|
+| `cc_access_token` | JWT access token (15 min expiry) |
+| `cc_refresh_token` | JWT refresh token (7 day expiry) |
+| `cc_user` | Serialised user object |
+
+**Auto-refresh:** The Axios response interceptor in `api.js` detects `401` responses, silently calls `/api/auth/refresh` with the stored refresh token, updates both tokens, and retries the original request. If the refresh also fails, it clears localStorage and redirects to `/login`.
+
+### 6.3 API Service Layer
+
+[`src/services/api.js`](file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/services/api.js) — single Axios instance with interceptors, exported as named API modules:
+
+| Export | Base Path | Methods |
+|---|---|---|
+| `authAPI` | `/api/auth` | `register`, `login`, `refresh`, `logout`, `getMe` |
+| `usersAPI` | `/api/users` | `getAll`, `getById`, `create`, `update`, `delete`, `updateLeaveBalance` |
+| `leavesAPI` | `/api/leaves` | `getAll`, `getById`, `create`, `review`, `delete`, `update` |
+| `ticketsAPI` | `/api/tickets` | `getAll`, `getById`, `create`, `update`, `delete`, `addComment` |
+| `appointmentsAPI` | `/api/appointments` | `getAll`, `getById`, `create`, `update`, `delete` |
+| `dashboardAPI` | `/api/dashboard` | `getEmployee`, `getAdmin` |
+| `counselorsAPI` | `/api/counselors` | `getAll` |
+| `resourcesAPI` | `/api/resources` | `getAll` |
+| `announcementsAPI` | `/api/announcements` | `getAll`, `create`, `delete` |
+| `attendanceAPI` | `/api/attendance` | `getAll` |
+| `analyticsAPI` | `/api/dashboard/admin` | `getOverview` |
+| `enumsAPI` | `/api/enums` | `getAll` |
+
+### 6.4 Pages — Employee
+
+#### `LoginPage.jsx`
+- Email + password form with role-based redirect after login.
+- Renders error toasts on invalid credentials.
+
+#### `DashboardPage.jsx`
+- Calls `dashboardAPI.getEmployee()`.
+- Shows stat cards (leave balance, open tickets, upcoming appointments) and recent activity.
+
+#### `LeavesPage.jsx`
+- Lists the logged-in employee's leave requests with tab filtering (All / Pending / Approved / Rejected).
+- **Apply Leave modal**: Leave type fetched from `enumsAPI`, start/end date pickers, auto-calculated duration, reason textarea.
+- Allows cancellation of `Pending` leaves.
+
+#### `TicketsPage.jsx`
+- Lists the employee's HR tickets, clickable for a detail/comment modal.
+- **New Ticket modal**: category and priority lists fetched from `enumsAPI`.
+- Employees can add comments on their own tickets.
+
+#### `AppointmentsPage.jsx`
+- **3-step booking wizard**:
+  1. Choose a counselor (fetched from `/api/counselors`).
+  2. Pick session type (from `enumsAPI`), mode (from `enumsAPI`), date, and time slot (from selected counselor's `slots` array).
+  3. Review & confirm booking summary.
+- Shows upcoming and completed sessions separately.
+
+#### `ResourcesPage.jsx`
+- Fetches resources from `/api/resources`.
+- Category filter buttons (`All`, `Wellness`, `Mental Health`, `HR Policy`).
+- Displays article cards with type badge, read-time, tags, and featured flag.
+
+### 6.5 Pages — Admin
+
+#### `AdminDashboard.jsx`
+- Calls `dashboardAPI.getAdmin()`.
+- Organisation-wide stats: total employees, pending leaves, open tickets, today's appointments.
+- Charts powered by Recharts.
+
+#### `EmployeesPage.jsx`
+- Full CRUD for employees (admin only).
+- Department and role dropdowns fetched from `enumsAPI`.
+- Search by name, email, or department.
+
+#### `AdminLeavesPage.jsx`
+- Tab view: Pending / Approved / Rejected.
+- Approve / Reject action opens a modal to add an optional review note.
+- Calls `leavesAPI.update(id, { status, reviewedBy, reviewNote })`.
+
+#### `AdminTicketsPage.jsx`
+- Table of all tickets with inline status `<select>` (options from `enumsAPI`).
+- Click row to open detail modal with full conversation thread and admin comment box.
+
+#### `AdminAppointmentsPage.jsx`
+- Lists all employee appointments with status update capability.
+
+#### `AnnouncementsPage.jsx`
+- Create and delete organisation-wide announcements (stored in `db.json`).
+- Priority badge system (`high`, `medium`, `low`).
+
+### 6.6 Components & Layouts
+
+#### `AppLayout.jsx`
+- Shell layout used by all protected routes.
+- Renders `<Sidebar>`, a top bar (logo + notification bell + avatar), and `<Outlet>` for the active page.
+- Hosts the `<Toaster>` from `react-hot-toast`.
+
+#### `Sidebar.jsx`
+- Role-aware navigation: shows employee links for `employee`, admin links for `admin`.
+- Mobile-responsive with an overlay drawer (controlled by `mobileOpen` state passed from `AppLayout`).
+- Active link highlighted via `NavLink`.
+
+---
+
+## 7. Backend Architecture
+
+### 7.1 Server Entry Point
+
+[`backend/server.js`](file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/backend/server.js) — responsibilities:
+
+1. Loads `.env` via `dotenv`.
+2. Configures Express middleware: CORS (allowed origins: 3000 & 5173), JSON body parser, request logger.
+3. Mounts all Mongoose-backed API routers under `/api/*`.
+4. Serves flat-file reference data from `db.json` (counselors, resources, announcements, attendance, enums).
+5. Connects to MongoDB then starts listening on `PORT` (default 9000).
+6. Handles graceful shutdown on `SIGINT`.
+
+### 7.2 Middleware
+
+#### `userAuthorization` ([`middleware/userAuthorization.js`](file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/backend/middleware/userAuthorization.js))
+
+Reads `Authorization: Bearer <token>` header, verifies the JWT, fetches the user from MongoDB, and attaches to `req`:
+
+| Property | Type | Description |
+|---|---|---|
+| `req.user` | Mongoose doc | Full user (without `password`/`refreshToken`) |
+| `req.userId` | String | User's `_id` as string |
+| `req.role` | String | `"employee"` or `"admin"` |
+
+Returns `401` if no token or if user not found; `403` if token is invalid; `401` with specific message if token is expired.
+
+#### `adminOnly`
+
+Must be chained **after** `userAuthorization`. Returns `403` if `req.role !== 'admin'`.
+
+### 7.3 Database Schemas
+
+See [Section 11](#11-data-models-schemas) for full field-level detail.
+
+| Model | Collection | File |
+|---|---|---|
+| `User` | `users` | `schema/userSchema.js` |
+| `Leave` | `leaves` | `schema/leaveSchema.js` |
+| `HRTicket` | `hrtickets` | `schema/ticketSchema.js` |
+| `Appointment` | `appointments` | `schema/appointmentSchema.js` |
+
+---
+
+## 8. API Reference
+
+> All protected routes require `Authorization: Bearer <accessToken>` header.
+> Legend: 🔓 Public · 🔐 Protected (any role) · 👑 Admin only
+
+### 8.1 Authentication
+
+Base path: `/api/auth`
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/register` | 🔓 | Create a new user account |
+| `POST` | `/login` | 🔓 | Login; returns `accessToken`, `refreshToken`, `user` |
+| `POST` | `/refresh` | 🔓 | Exchange refresh token for new token pair |
+| `POST` | `/logout` | 🔐 | Invalidates refresh token in DB |
+| `GET` | `/me` | 🔐 | Returns current user's profile |
+
+**POST `/api/auth/register`** — Request body:
+```json
+{
+  "name": "John Smith",
+  "email": "john@company.com",
+  "password": "secret123",
+  "role": "employee",
+  "department": "IT",
+  "phone": "+91 9876543210"
+}
+```
+
+**POST `/api/auth/login`** — Request body:
+```json
+{ "email": "john@company.com", "password": "secret123" }
+```
+Response:
+```json
+{
+  "message": "Login successful.",
+  "accessToken": "<jwt>",
+  "refreshToken": "<jwt>",
+  "user": { "id": "...", "name": "John Smith", "role": "employee", ... }
+}
+```
+
+**POST `/api/auth/refresh`** — Request body:
+```json
+{ "refreshToken": "<refresh-jwt>" }
+```
+Response:
+```json
+{ "accessToken": "<new-jwt>", "refreshToken": "<new-refresh-jwt>" }
+```
+
+---
+
+### 8.2 Users
+
+Base path: `/api/users` — all routes 🔐
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/` | 👑 | Get all users |
+| `GET` | `/:id` | 🔐 | Get user by ID (own profile or admin) |
+| `POST` | `/` | 👑 | Create a new employee |
+| `PUT` | `/:id` | 🔐 | Update user (own or admin) |
+| `PATCH` | `/:id/leave-balance` | 👑 | Update leave balance |
+| `DELETE` | `/:id` | 👑 | Delete employee |
+
+---
+
+### 8.3 Leaves
+
+Base path: `/api/leaves` — all routes 🔐
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/` | 🔐 | Get leaves. Employees see own; admin sees all. Query: `?status=&employeeId=` |
+| `GET` | `/:id` | 🔐 | Get leave by ID |
+| `POST` | `/` | 🔐 | Apply for leave |
+| `PUT` | `/:id/review` | 👑 | Approve or reject a leave |
+| `DELETE` | `/:id` | 🔐 | Cancel own pending leave |
+
+**POST `/api/leaves`** — Request body:
+```json
+{
+  "employeeId": "<userId>",
+  "employeeName": "John Smith",
+  "department": "IT",
+  "type": "Annual Leave",
+  "startDate": "2026-06-10",
+  "endDate": "2026-06-12",
+  "reason": "Family vacation"
+}
+```
+> `days` is auto-calculated by the pre-save hook.
+
+**PUT `/api/leaves/:id/review`** — Request body:
+```json
+{
+  "status": "Approved",
+  "reviewedBy": "Admin User",
+  "reviewNote": "Enjoy your vacation!"
+}
+```
+
+---
+
+### 8.4 HR Tickets
+
+Base path: `/api/tickets` — all routes 🔐
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/` | 🔐 | Get tickets. Employees see own; admin sees all. Query: `?status=&priority=&employeeId=` |
+| `GET` | `/:id` | 🔐 | Get ticket by ID |
+| `POST` | `/` | 🔐 | Create a new ticket |
+| `PUT` | `/:id` | 👑 | Update ticket (status, assignee) |
+| `POST` | `/:id/comments` | 🔐 | Add comment to ticket |
+| `DELETE` | `/:id` | 🔐 | Delete ticket |
+
+**POST `/api/tickets`** — Request body:
+```json
+{
+  "employeeId": "<userId>",
+  "employeeName": "John Smith",
+  "department": "IT",
+  "category": "Payroll",
+  "subject": "Salary slip not received",
+  "description": "I have not received my April salary slip via email.",
+  "priority": "High"
+}
+```
+
+**POST `/api/tickets/:id/comments`** — Request body:
+```json
+{ "author": "John Smith", "text": "Any update on this?" }
+```
+
+---
+
+### 8.5 Appointments
+
+Base path: `/api/appointments` — all routes 🔐
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/` | 🔐 | Get appointments. Employees see own; admin sees all. Query: `?status=&employeeId=` |
+| `GET` | `/:id` | 🔐 | Get appointment by ID |
+| `POST` | `/` | 🔐 | Book a new appointment |
+| `PUT` | `/:id` | 👑 | Update appointment status (`Confirmed`, `Completed`) |
+| `DELETE` | `/:id` | 🔐 | Cancel appointment |
+
+**POST `/api/appointments`** — Request body:
+```json
+{
+  "employeeId": "<userId>",
+  "employeeName": "John Smith",
+  "counselorName": "Dr. Priya Menon",
+  "counselorSpecialty": "Mental Health Coach",
+  "date": "2026-06-15",
+  "time": "10:00 AM",
+  "type": "Mental Wellness",
+  "mode": "Video Call",
+  "notes": "Stress management session"
+}
+```
+
+---
+
+### 8.6 Dashboard
+
+Base path: `/api/dashboard` — all routes 🔐
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/employee` | 🔐 | Employee dashboard stats & recent activity |
+| `GET` | `/admin` | 👑 | Organisation-wide analytics |
+
+---
+
+### 8.7 Static / Reference Data
+
+Served directly from `server.js` using `db.json`. **No auth required.**
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/counselors` | All wellness counselors |
+| `GET` | `/api/resources` | Resources (optional `?category=` filter) |
+| `GET` | `/api/announcements` | All announcements (newest first) |
+| `POST` | `/api/announcements` | Create announcement |
+| `DELETE` | `/api/announcements/:id` | Delete announcement |
+| `GET` | `/api/attendance` | Attendance records (optional `?employeeId=`) |
+| `GET` | `/api/enums` | All dropdown option lists |
+| `GET` | `/api/health` | Server health check |
+
+**GET `/api/enums`** — Response:
+```json
+{
+  "appointmentTypes":  ["Mental Wellness", "Nutrition Counseling", "Fitness Assessment", "Stress Management", "General Wellness"],
+  "appointmentModes":  ["Video Call", "In-Person", "Phone Call"],
+  "leaveTypes":        ["Annual Leave", "Sick Leave", "Casual Leave", "Maternity Leave", "Paternity Leave", "Emergency Leave"],
+  "ticketCategories":  ["Payroll", "IT Support", "Benefits", "Onboarding", "Policy Clarification", "Workplace Issue", "Other"],
+  "ticketPriorities":  ["Low", "Medium", "High"],
+  "ticketStatuses":    ["Open", "In Progress", "Resolved"],
+  "departments":       ["IT", "HR", "Finance", "Marketing", "Operations", "Administration"],
+  "roles":             ["employee", "admin"]
+}
+```
+
+---
+
+## 9. Authentication Flow
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant Frontend
+    participant Backend
+    participant MongoDB
+
+    Browser->>Frontend: Submit login form
+    Frontend->>Backend: POST /api/auth/login
+    Backend->>MongoDB: Find user by email
+    MongoDB-->>Backend: User document
+    Backend->>Backend: bcrypt.compare(password, hash)
+    Backend->>Backend: Sign accessToken (15m) + refreshToken (7d)
+    Backend->>MongoDB: Save refreshToken to user
+    Backend-->>Frontend: { accessToken, refreshToken, user }
+    Frontend->>Browser: Store tokens in localStorage
+
+    Note over Browser,Backend: Later — making a protected API call
+
+    Browser->>Frontend: User action
+    Frontend->>Backend: GET /api/leaves (Bearer accessToken)
+    Backend->>Backend: Verify JWT → attach req.user
+    Backend-->>Frontend: Data response
+
+    Note over Browser,Backend: Access token expires
+
+    Frontend->>Backend: Any request → 401
+    Frontend->>Backend: POST /api/auth/refresh { refreshToken }
+    Backend->>MongoDB: Verify refreshToken matches stored
+    Backend-->>Frontend: { new accessToken, new refreshToken }
+    Frontend->>Backend: Retry original request with new token
+```
+
+---
+
+## 10. Role & Permission Model
+
+| Action | Employee | Admin |
+|---|---|---|
+| View own profile | ✅ | ✅ |
+| View all users | ❌ | ✅ |
+| Create / delete users | ❌ | ✅ |
+| Apply for leave | ✅ | ✅ |
+| View own leaves | ✅ | ✅ |
+| View all leaves | ❌ | ✅ |
+| Approve / reject leaves | ❌ | ✅ |
+| Create HR ticket | ✅ | ✅ |
+| View own tickets | ✅ | ✅ |
+| View all tickets | ❌ | ✅ |
+| Update ticket status | ❌ | ✅ |
+| Comment on ticket | ✅ (own) | ✅ (any) |
+| Book appointment | ✅ | ✅ |
+| View own appointments | ✅ | ✅ |
+| View all appointments | ❌ | ✅ |
+| Confirm / complete appointment | ❌ | ✅ |
+| Access admin dashboard | ❌ | ✅ |
+| Manage announcements | ❌ | ✅ |
+
+---
+
+## 11. Data Models (Schemas)
+
+### User
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | ✅ | Min 2 chars |
+| `email` | String | ✅ | Unique, lowercased, validated |
+| `password` | String | ✅ | Hashed with bcrypt (12 rounds); min 6 chars |
+| `role` | String | — | `employee` (default) \| `admin` |
+| `department` | String | — | Enum: IT, HR, Finance, Marketing, Operations, Administration |
+| `avatar` | String | — | Auto-generated initials from name (pre-save hook) |
+| `phone` | String | — | — |
+| `joinDate` | String | — | ISO date string; defaults to today |
+| `leaveBalance.annual` | Number | — | Default 20 |
+| `leaveBalance.sick` | Number | — | Default 10 |
+| `leaveBalance.casual` | Number | — | Default 5 |
+| `refreshToken` | String | — | Stored refresh JWT; `null` when logged out |
+| `createdAt` | Date | — | Auto (timestamps) |
+| `updatedAt` | Date | — | Auto (timestamps) |
+
+> `toSafeJSON()` strips `password` and `refreshToken` from API responses.
+
+---
+
+### Leave
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `employeeId` | ObjectId (ref User) | ✅ | — |
+| `employeeName` | String | ✅ | Denormalised for display |
+| `department` | String | — | — |
+| `type` | String | ✅ | Enum — see [Section 13](#13-enum--dropdown-reference) |
+| `startDate` | String | ✅ | YYYY-MM-DD; validated |
+| `endDate` | String | ✅ | YYYY-MM-DD; must be ≥ startDate |
+| `days` | Number | — | Auto-calculated by pre-save hook |
+| `reason` | String | ✅ | Min 5 chars |
+| `status` | String | — | `Pending` (default) \| `Approved` \| `Rejected` |
+| `reviewedBy` | String | — | Admin name |
+| `reviewNote` | String | — | Optional review comment |
+| `createdAt` | Date | — | Auto |
+| `updatedAt` | Date | — | Auto |
+
+---
+
+### HRTicket
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `employeeId` | ObjectId (ref User) | ✅ | — |
+| `employeeName` | String | ✅ | — |
+| `department` | String | — | — |
+| `category` | String | ✅ | Enum — see [Section 13](#13-enum--dropdown-reference) |
+| `subject` | String | ✅ | Min 5 chars |
+| `description` | String | ✅ | Min 10 chars |
+| `priority` | String | — | `Low` \| `Medium` (default) \| `High` |
+| `status` | String | — | `Open` (default) \| `In Progress` \| `Resolved` |
+| `assignedTo` | String | — | Admin name |
+| `comments` | [Comment] | — | Array of `{ author, text, time }` |
+| `createdAt` | Date | — | Auto |
+| `updatedAt` | Date | — | Auto |
+
+---
+
+### Appointment
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `employeeId` | ObjectId (ref User) | ✅ | — |
+| `employeeName` | String | ✅ | — |
+| `counselorName` | String | ✅ | — |
+| `counselorSpecialty` | String | — | — |
+| `date` | String | ✅ | YYYY-MM-DD; validated |
+| `time` | String | ✅ | e.g., `"10:00 AM"` |
+| `type` | String | ✅ | Enum — see [Section 13](#13-enum--dropdown-reference) |
+| `mode` | String | ✅ | Enum — see [Section 13](#13-enum--dropdown-reference) |
+| `status` | String | — | `Pending` (default) \| `Confirmed` \| `Completed` \| `Cancelled` |
+| `notes` | String | — | — |
+| `createdAt` | Date | — | Auto |
+| `updatedAt` | Date | — | Auto |
+
+---
+
+## 12. Frontend ↔ Backend Data Flow
+
+```mermaid
+graph TD
+    A[React Page] -->|import| B[api.js — enumsAPI / domainAPI]
+    B -->|axios + Bearer token| C[Vite Proxy :3000/api/*]
+    C -->|forwards to| D[Express :9000]
+    D -->|userAuthorization middleware| E{JWT valid?}
+    E -->|No| F[401 / 403 response]
+    E -->|Yes| G[Route Handler Function]
+    G -->|Mongoose| H[(MongoDB)]
+    H -->|documents| G
+    G -->|JSON response| A
+    A -->|setState| I[React UI re-renders]
+```
+
+### Enum pattern (all dropdown pages)
+
+All pages that render `<select>` dropdowns call `enumsAPI.getAll()` in parallel with their primary data fetch using `Promise.all`. This means **no extra round-trip cost** — the enum data arrives at the same time as the page data.
+
+```js
+// Example from LeavesPage
+const [res, e] = await Promise.all([
+  leavesAPI.getAll({ employeeId: user.id }),
+  enumsAPI.getAll(),
+]);
+setLeaves(res.data);
+setLeaveTypes(e.data.leaveTypes || []);
+```
+
+---
+
+## 13. Enum / Dropdown Reference
+
+All values below are served by `GET /api/enums` and can be changed centrally in `backend/server.js` without touching any frontend file.
+
+| Key | Values |
+|---|---|
+| `appointmentTypes` | Mental Wellness, Nutrition Counseling, Fitness Assessment, Stress Management, General Wellness |
+| `appointmentModes` | Video Call, In-Person, Phone Call |
+| `leaveTypes` | Annual Leave, Sick Leave, Casual Leave, Maternity Leave, Paternity Leave, Emergency Leave |
+| `ticketCategories` | Payroll, IT Support, Benefits, Onboarding, Policy Clarification, Workplace Issue, Other |
+| `ticketPriorities` | Low, Medium, High |
+| `ticketStatuses` | Open, In Progress, Resolved |
+| `departments` | IT, HR, Finance, Marketing, Operations, Administration |
+| `roles` | employee, admin |
+
+> [!TIP]
+> To add a new leave type or department, update the `appointmentTypes` / `leaveTypes` / `departments` arrays inside the `/api/enums` handler in `backend/server.js`. The change will immediately reflect across all dropdowns in the frontend with no code changes required.

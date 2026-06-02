@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareConnect — Technical Documentation</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Prism.js for Syntax Highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  
+  <!-- Custom CSS for Premium Design -->
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      --border-color: #334155;
+      --table-header-bg: #1e293b;
+      --table-row-alt: #1e293b4d;
+      --sidebar-width: 320px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      padding: 2.5rem 1.5rem;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-gradient);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 1.2rem;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.75rem 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link.active {
+      color: #fff;
+      background: var(--accent-gradient);
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      padding: 3rem 4rem;
+      flex-grow: 1;
+      max-width: calc(100% - var(--sidebar-width));
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      border: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: white;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Typography & Elements */
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-top: 3.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin-bottom: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      font-weight: 400;
+    }
+
+    /* Lists */
+    ul, ol {
+      margin-left: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    /* Quotes / Alerts */
+    blockquote {
+      background-color: var(--bg-secondary);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    blockquote p {
+      margin-bottom: 0;
+      color: var(--text-primary);
+      font-style: italic;
+    }
+
+    /* Alerts mapping from GitHub markdown alerts */
+    .alert-caution {
+      background-color: #451a1a4d;
+      border-left: 4px solid #ef4444;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: 8px;
+    }
+    .alert-tip {
+      background-color: #1a452a4d;
+      border-left: 4px solid #10b981;
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: 8px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2rem 0;
+      font-size: 0.95rem;
+      background-color: var(--bg-secondary);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border: 1px solid var(--border-color);
+    }
+
+    th, td {
+      padding: 1rem 1.25rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--table-header-bg);
+      color: #fff;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) {
+      background-color: var(--table-row-alt);
+    }
+
+    tr:hover td {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Code Blocks */
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      padding: 0.2rem 0.4rem;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      color: #f43f5e;
+    }
+
+    pre code {
+      padding: 0;
+      background-color: transparent;
+      color: inherit;
+    }
+
+    pre {
+      background-color: #0b0f19 !important;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem !important;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+    }
+
+    /* Mermaid Center */
+    .mermaid {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      margin: 2rem 0;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      overflow-x: auto;
+    }
+
+    /* Print styling specifically optimized for perfect PDF export */
+    @media print {
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --border-color: #e2e8f0;
+        --table-header-bg: #f1f5f9;
+        --table-row-alt: #f8fafc;
+      }
+
+      body {
+        background-color: #fff;
+        color: #000;
+        display: block;
+      }
+
+      .sidebar, .action-bar {
+        display: none !important;
+      }
+
+      .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+      }
+
+      h1 {
+        color: #000;
+        border-bottom: 2px solid #000;
+        page-break-after: avoid;
+        margin-top: 0;
+      }
+
+      h2 {
+        color: #0f172a;
+        border-bottom: 1px solid #cbd5e1;
+        page-break-after: avoid;
+        margin-top: 3rem;
+      }
+
+      h3, h4 {
+        color: #0f172a;
+        page-break-after: avoid;
+      }
+
+      p, ul, ol, table, pre, blockquote, .mermaid {
+        page-break-inside: avoid;
+      }
+
+      pre {
+        background-color: #f8fafc !important;
+        border: 1px solid #e2e8f0;
+        color: #0f172a;
+      }
+
+      code {
+        color: #b91c1c;
+        background-color: #f1f5f9;
+      }
+
+      table {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+
+      th {
+        color: #0f172a;
+        border-bottom: 2px solid #cbd5e1;
+      }
+
+      td {
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+      }
+
+      blockquote {
+        border-left: 4px solid #475569;
+        background-color: #f8fafc;
+      }
+
+      .mermaid {
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">CC</div>
+      <div class="brand-title">CareConnect</div>
+    </div>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="#1-project-overview" class="nav-link active">1. Project Overview</a></li>
+      <li class="nav-item"><a href="#2-tech-stack--dependencies" class="nav-link">2. Tech Stack & Deps</a></li>
+      <li class="nav-item"><a href="#3-project-structure" class="nav-link">3. Project Structure</a></li>
+      <li class="nav-item"><a href="#4-getting-started" class="nav-link">4. Getting Started</a></li>
+      <li class="nav-item"><a href="#5-environment-variables" class="nav-link">5. Environment Variables</a></li>
+      <li class="nav-item"><a href="#6-frontend-architecture" class="nav-link">6. Frontend Architecture</a></li>
+      <li class="nav-item"><a href="#7-backend-architecture" class="nav-link">7. Backend Architecture</a></li>
+      <li class="nav-item"><a href="#8-api-reference" class="nav-link">8. API Reference</a></li>
+      <li class="nav-item"><a href="#9-authentication-flow" class="nav-link">9. Authentication Flow</a></li>
+      <li class="nav-item"><a href="#10-role--permission-model" class="nav-link">10. Role & Permissions</a></li>
+      <li class="nav-item"><a href="#11-data-models-schemas" class="nav-link">11. Data Models</a></li>
+      <li class="nav-item"><a href="#12-frontend--backend-data-flow" class="nav-link">12. Data Flow Map</a></li>
+      <li class="nav-item"><a href="#13-enum--dropdown-reference" class="nav-link">13. Enum & Reference</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="container">
+      
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Print / Save as PDF
+        </button>
+      </div>
+
+      <!-- Markdown-parsed content gets injected here -->
+      <div id="content-body">
+        <h1>CareConnect — Technical Documentation</h1>
+<blockquote>
+<p><strong>CareConnect</strong> is a full-stack HR &amp; Wellness Portal built with the MERN stack (MongoDB, Express, React, Node.js). It provides employee self-service tools (leaves, tickets, wellness appointments) and a separate admin panel for managing the organisation.</p>
+</blockquote>
+<hr>
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="#1-project-overview">Project Overview</a></li>
+<li><a href="#2-tech-stack--dependencies">Tech Stack &amp; Dependencies</a></li>
+<li><a href="#3-project-structure">Project Structure</a></li>
+<li><a href="#4-getting-started">Getting Started</a></li>
+<li><a href="#5-environment-variables">Environment Variables</a></li>
+<li><a href="#6-frontend-architecture">Frontend Architecture</a><ul>
+<li>6.1 <a href="#61-routing">Routing</a></li>
+<li>6.2 <a href="#62-auth-context">Auth Context</a></li>
+<li>6.3 <a href="#63-api-service-layer">API Service Layer</a></li>
+<li>6.4 <a href="#64-pages--employee">Pages — Employee</a></li>
+<li>6.5 <a href="#65-pages--admin">Pages — Admin</a></li>
+<li>6.6 <a href="#66-components--layouts">Components &amp; Layouts</a></li>
+</ul>
+</li>
+<li><a href="#7-backend-architecture">Backend Architecture</a><ul>
+<li>7.1 <a href="#71-server-entry-point">Server Entry Point</a></li>
+<li>7.2 <a href="#72-middleware">Middleware</a></li>
+<li>7.3 <a href="#73-database-schemas">Database Schemas</a></li>
+</ul>
+</li>
+<li><a href="#8-api-reference">API Reference</a><ul>
+<li>8.1 <a href="#81-authentication">Authentication</a></li>
+<li>8.2 <a href="#82-users">Users</a></li>
+<li>8.3 <a href="#83-leaves">Leaves</a></li>
+<li>8.4 <a href="#84-hr-tickets">HR Tickets</a></li>
+<li>8.5 <a href="#85-appointments">Appointments</a></li>
+<li>8.6 <a href="#86-dashboard">Dashboard</a></li>
+<li>8.7 <a href="#87-static--reference-data">Static / Reference Data</a></li>
+</ul>
+</li>
+<li><a href="#9-authentication-flow">Authentication Flow</a></li>
+<li><a href="#10-role--permission-model">Role &amp; Permission Model</a></li>
+<li><a href="#11-data-models-schemas">Data Models (Schemas)</a></li>
+<li><a href="#12-frontend--backend-data-flow">Frontend ↔ Backend Data Flow</a></li>
+<li><a href="#13-enum--dropdown-reference">Enum / Dropdown Reference</a></li>
+</ol>
+<hr>
+<h2>1. Project Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>App Name</strong></td>
+<td>CareConnect</td>
+</tr>
+<tr>
+<td><strong>Version</strong></td>
+<td>2.0.0</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>HR &amp; Employee Wellness Portal</td>
+</tr>
+<tr>
+<td><strong>Roles</strong></td>
+<td><code>employee</code>, <code>admin</code></td>
+</tr>
+<tr>
+<td><strong>Frontend Port</strong></td>
+<td><code>3000</code> (Vite dev server)</td>
+</tr>
+<tr>
+<td><strong>Backend Port</strong></td>
+<td><code>9000</code> (Express)</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>MongoDB (via Mongoose)</td>
+</tr>
+</tbody></table>
+<h3>Key Features</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Employee</th>
+<th>Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dashboard with stats</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Leave application &amp; tracking</td>
+<td>✅</td>
+<td>Review / Approve / Reject</td>
+</tr>
+<tr>
+<td>HR Ticket submission</td>
+<td>✅</td>
+<td>Manage &amp; resolve</td>
+</tr>
+<tr>
+<td>Wellness appointment booking</td>
+<td>✅</td>
+<td>View &amp; update status</td>
+</tr>
+<tr>
+<td>Resource / knowledge base</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Employee management</td>
+<td>—</td>
+<td>✅ CRUD</td>
+</tr>
+<tr>
+<td>Announcements</td>
+<td>View</td>
+<td>✅ Create / Delete</td>
+</tr>
+<tr>
+<td>Analytics overview</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>2. Tech Stack &amp; Dependencies</h2>
+<h3>Frontend (<code>/</code> — root)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>react</code></td>
+<td>^19.2</td>
+<td>UI library</td>
+</tr>
+<tr>
+<td><code>react-dom</code></td>
+<td>^19.2</td>
+<td>DOM rendering</td>
+</tr>
+<tr>
+<td><code>react-router-dom</code></td>
+<td>^7.15</td>
+<td>Client-side routing</td>
+</tr>
+<tr>
+<td><code>axios</code></td>
+<td>^1.16</td>
+<td>HTTP client</td>
+</tr>
+<tr>
+<td><code>react-hot-toast</code></td>
+<td>^2.6</td>
+<td>Toast notifications</td>
+</tr>
+<tr>
+<td><code>lucide-react</code></td>
+<td>^1.14</td>
+<td>Icon set</td>
+</tr>
+<tr>
+<td><code>date-fns</code></td>
+<td>^4.1</td>
+<td>Date utilities</td>
+</tr>
+<tr>
+<td><code>recharts</code></td>
+<td>^3.8</td>
+<td>Charts / analytics</td>
+</tr>
+<tr>
+<td><code>framer-motion</code></td>
+<td>^12.38</td>
+<td>Animations</td>
+</tr>
+<tr>
+<td><code>react-hook-form</code></td>
+<td>^7.75</td>
+<td>Form management</td>
+</tr>
+<tr>
+<td><code>vite</code></td>
+<td>^8.0</td>
+<td>Build tool / dev server</td>
+</tr>
+<tr>
+<td><code>@vitejs/plugin-react</code></td>
+<td>^6.0</td>
+<td>Vite React plugin</td>
+</tr>
+</tbody></table>
+<h3>Backend (<code>/backend</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>express</code></td>
+<td>^5.2</td>
+<td>Web framework</td>
+</tr>
+<tr>
+<td><code>mongoose</code></td>
+<td>^9.6</td>
+<td>MongoDB ODM</td>
+</tr>
+<tr>
+<td><code>bcryptjs</code></td>
+<td>^3.0</td>
+<td>Password hashing</td>
+</tr>
+<tr>
+<td><code>jsonwebtoken</code></td>
+<td>^9.0</td>
+<td>JWT auth tokens</td>
+</tr>
+<tr>
+<td><code>dotenv</code></td>
+<td>^17.4</td>
+<td>Environment config</td>
+</tr>
+<tr>
+<td><code>cors</code></td>
+<td>^2.8</td>
+<td>Cross-origin requests</td>
+</tr>
+<tr>
+<td><code>nodemon</code></td>
+<td>^3.1</td>
+<td>Dev auto-restart</td>
+</tr>
+<tr>
+<td><code>multer</code></td>
+<td>^2.1</td>
+<td>File uploads (available)</td>
+</tr>
+<tr>
+<td><code>uuid</code></td>
+<td>^14.0</td>
+<td>Unique ID generation</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Project Structure</h2>
+<pre><code>main project/
+├── index.html                  # Vite HTML entry
+├── vite.config.js              # Vite config + API proxy
+├── package.json                # Frontend dependencies
+├── tsconfig.json
+│
+├── src/
+│   ├── main.jsx                # React entry point
+│   ├── App.jsx                 # Root router
+│   ├── index.css               # Global design system styles
+│   ├── style.css               # Additional styles
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx     # Auth state + login/logout/refresh
+│   │
+│   ├── routes/
+│   │   └── ProtectedRoute.jsx  # ProtectedRoute + PublicRoute guards
+│   │
+│   ├── layouts/
+│   │   └── AppLayout.jsx       # Shell: Sidebar + Topbar + &lt;Outlet&gt;
+│   │
+│   ├── components/
+│   │   └── Sidebar.jsx         # Navigation sidebar
+│   │
+│   ├── services/
+│   │   └── api.js              # Axios instance + all API modules
+│   │
+│   └── pages/
+│       ├── LoginPage.jsx
+│       ├── DashboardPage.jsx
+│       ├── LeavesPage.jsx
+│       ├── TicketsPage.jsx
+│       ├── AppointmentsPage.jsx
+│       ├── ResourcesPage.jsx
+│       └── admin/
+│           ├── AdminDashboard.jsx
+│           ├── EmployeesPage.jsx
+│           ├── AdminLeavesPage.jsx
+│           ├── AdminTicketsPage.jsx
+│           ├── AdminAppointmentsPage.jsx
+│           └── AnnouncementsPage.jsx
+│
+└── backend/
+    ├── server.js               # Express app + static routes
+    ├── db.json                 # Flat-file data (counselors, resources, etc.)
+    ├── seed.js                 # DB seed script
+    ├── .env                    # Secrets (not committed)
+    │
+    ├── schema/                 # Mongoose models
+    │   ├── userSchema.js
+    │   ├── leaveSchema.js
+    │   ├── ticketSchema.js
+    │   └── appointmentSchema.js
+    │
+    ├── middleware/
+    │   └── userAuthorization.js  # JWT verify + adminOnly guard
+    │
+    ├── functions/              # Route handler logic
+    │   ├── authenticationFunction.js
+    │   ├── userFunction.js
+    │   ├── leaveFunction.js
+    │   ├── hrTicketFunction.js
+    │   ├── appointmentFunction.js
+    │   └── dashboardFunction.js
+    │
+    └── routes/                 # Express routers
+        ├── authenticationRoute.js
+        ├── userRoutes.js
+        ├── leaveRoutes.js
+        ├── hrTicketRoutes.js
+        ├── appointmentRoutes.js
+        └── dashboardRoutes.js
+</code></pre>
+<hr>
+<h2>4. Getting Started</h2>
+<h3>Prerequisites</h3>
+<ul>
+<li>Node.js ≥ 18</li>
+<li>MongoDB running locally (<code>mongod</code>) or a MongoDB Atlas URI</li>
+</ul>
+<h3>1 — Install dependencies</h3>
+<pre><code class="language-bash"># Frontend
+npm install
+
+# Backend
+cd backend
+npm install
+</code></pre>
+<h3>2 — Configure environment</h3>
+<p>Create <code>backend/.env</code> (see <a href="#5-environment-variables">Section 5</a>).</p>
+<h3>3 — Seed the database (optional)</h3>
+<pre><code class="language-bash">cd backend
+node seed.js
+</code></pre>
+<h3>4 — Start development servers</h3>
+<pre><code class="language-bash"># Terminal 1 — Frontend (port 3000)
+npm run dev
+
+# Terminal 2 — Backend (port 9000)
+cd backend
+nodemon server.js
+</code></pre>
+<blockquote>
+<p>The Vite dev server proxies all <code>/api/*</code> requests to <code>http://localhost:9000</code>, so no CORS issues during development.</p>
+</blockquote>
+<h3>5 — Access the app</h3>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>http://localhost:3000</code></td>
+<td>Frontend</td>
+</tr>
+<tr>
+<td><code>http://localhost:9000/api/health</code></td>
+<td>Backend health check</td>
+</tr>
+</tbody></table>
+<h3>Default credentials (seeded)</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Email</th>
+<th>Password</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Admin</td>
+<td><code>admin@careconnect.com</code></td>
+<td><code>admin123</code></td>
+</tr>
+<tr>
+<td>Employee</td>
+<td><code>john@careconnect.com</code></td>
+<td><code>john123</code></td>
+</tr>
+<tr>
+<td>Employee</td>
+<td><code>sarah@careconnect.com</code></td>
+<td><code>sarah123</code></td>
+</tr>
+<tr>
+<td>Employee</td>
+<td><code>mike@careconnect.com</code></td>
+<td><code>mike123</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>5. Environment Variables</h2>
+<p>File: <code>backend/.env</code></p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MONGO</code></td>
+<td>MongoDB connection string</td>
+<td><code>mongodb://localhost:27017/careconnect</code></td>
+</tr>
+<tr>
+<td><code>ACCESS_SECRET_KEY</code></td>
+<td>JWT access token secret</td>
+<td><code>any-long-random-string</code></td>
+</tr>
+<tr>
+<td><code>REFRESH_SECRET_KEY</code></td>
+<td>JWT refresh token secret</td>
+<td><code>another-long-random-string</code></td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Backend port (optional, default 9000)</td>
+<td><code>9000</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!CAUTION]<br>Never commit <code>.env</code> to version control. It is listed in <code>.gitignore</code>.</p>
+</blockquote>
+<hr>
+<h2>6. Frontend Architecture</h2>
+<h3>6.1 Routing</h3>
+<p>Defined in <a href="file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/App.jsx"><code>App.jsx</code></a>.</p>
+<pre><code>/login                   → LoginPage          (PublicRoute — redirects logged-in users)
+/dashboard               → DashboardPage      (ProtectedRoute)
+/leaves                  → LeavesPage         (ProtectedRoute)
+/tickets                 → TicketsPage        (ProtectedRoute)
+/appointments            → AppointmentsPage   (ProtectedRoute)
+/resources               → ResourcesPage      (ProtectedRoute)
+/admin                   → AdminDashboard     (ProtectedRoute + adminOnly)
+/admin/employees         → EmployeesPage      (ProtectedRoute + adminOnly)
+/admin/leaves            → AdminLeavesPage    (ProtectedRoute + adminOnly)
+/admin/tickets           → AdminTicketsPage   (ProtectedRoute + adminOnly)
+/admin/appointments      → AdminAppointmentsPage (ProtectedRoute + adminOnly)
+/admin/announcements     → AnnouncementsPage  (ProtectedRoute + adminOnly)
+/ or *                   → redirect to /dashboard
+</code></pre>
+<p><strong>Route Guards</strong> (<a href="file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/routes/ProtectedRoute.jsx"><code>ProtectedRoute.jsx</code></a>):</p>
+<ul>
+<li><strong><code>ProtectedRoute</code></strong> — redirects unauthenticated users to <code>/login</code>. With <code>adminOnly</code> prop, also redirects non-admin users to <code>/dashboard</code>.</li>
+<li><strong><code>PublicRoute</code></strong> — redirects already-logged-in users to <code>/dashboard</code>.</li>
+</ul>
+<h3>6.2 Auth Context</h3>
+<p><a href="file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/context/AuthContext.jsx"><code>AuthContext.jsx</code></a> wraps the entire app and exposes:</p>
+<table>
+<thead>
+<tr>
+<th>Value / Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>user</code></td>
+<td>Current user object (or <code>null</code>)</td>
+</tr>
+<tr>
+<td><code>loading</code></td>
+<td><code>true</code> while rehydrating from localStorage</td>
+</tr>
+<tr>
+<td><code>login(email, password)</code></td>
+<td>Calls <code>/api/auth/login</code>, stores tokens + user in localStorage</td>
+</tr>
+<tr>
+<td><code>logout()</code></td>
+<td>Calls <code>/api/auth/logout</code>, clears localStorage</td>
+</tr>
+<tr>
+<td><code>refreshUser()</code></td>
+<td>Re-fetches user profile from <code>/api/auth/me</code></td>
+</tr>
+</tbody></table>
+<p><strong>Token storage keys in <code>localStorage</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cc_access_token</code></td>
+<td>JWT access token (15 min expiry)</td>
+</tr>
+<tr>
+<td><code>cc_refresh_token</code></td>
+<td>JWT refresh token (7 day expiry)</td>
+</tr>
+<tr>
+<td><code>cc_user</code></td>
+<td>Serialised user object</td>
+</tr>
+</tbody></table>
+<p><strong>Auto-refresh:</strong> The Axios response interceptor in <code>api.js</code> detects <code>401</code> responses, silently calls <code>/api/auth/refresh</code> with the stored refresh token, updates both tokens, and retries the original request. If the refresh also fails, it clears localStorage and redirects to <code>/login</code>.</p>
+<h3>6.3 API Service Layer</h3>
+<p><a href="file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/src/services/api.js"><code>src/services/api.js</code></a> — single Axios instance with interceptors, exported as named API modules:</p>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Base Path</th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>authAPI</code></td>
+<td><code>/api/auth</code></td>
+<td><code>register</code>, <code>login</code>, <code>refresh</code>, <code>logout</code>, <code>getMe</code></td>
+</tr>
+<tr>
+<td><code>usersAPI</code></td>
+<td><code>/api/users</code></td>
+<td><code>getAll</code>, <code>getById</code>, <code>create</code>, <code>update</code>, <code>delete</code>, <code>updateLeaveBalance</code></td>
+</tr>
+<tr>
+<td><code>leavesAPI</code></td>
+<td><code>/api/leaves</code></td>
+<td><code>getAll</code>, <code>getById</code>, <code>create</code>, <code>review</code>, <code>delete</code>, <code>update</code></td>
+</tr>
+<tr>
+<td><code>ticketsAPI</code></td>
+<td><code>/api/tickets</code></td>
+<td><code>getAll</code>, <code>getById</code>, <code>create</code>, <code>update</code>, <code>delete</code>, <code>addComment</code></td>
+</tr>
+<tr>
+<td><code>appointmentsAPI</code></td>
+<td><code>/api/appointments</code></td>
+<td><code>getAll</code>, <code>getById</code>, <code>create</code>, <code>update</code>, <code>delete</code></td>
+</tr>
+<tr>
+<td><code>dashboardAPI</code></td>
+<td><code>/api/dashboard</code></td>
+<td><code>getEmployee</code>, <code>getAdmin</code></td>
+</tr>
+<tr>
+<td><code>counselorsAPI</code></td>
+<td><code>/api/counselors</code></td>
+<td><code>getAll</code></td>
+</tr>
+<tr>
+<td><code>resourcesAPI</code></td>
+<td><code>/api/resources</code></td>
+<td><code>getAll</code></td>
+</tr>
+<tr>
+<td><code>announcementsAPI</code></td>
+<td><code>/api/announcements</code></td>
+<td><code>getAll</code>, <code>create</code>, <code>delete</code></td>
+</tr>
+<tr>
+<td><code>attendanceAPI</code></td>
+<td><code>/api/attendance</code></td>
+<td><code>getAll</code></td>
+</tr>
+<tr>
+<td><code>analyticsAPI</code></td>
+<td><code>/api/dashboard/admin</code></td>
+<td><code>getOverview</code></td>
+</tr>
+<tr>
+<td><code>enumsAPI</code></td>
+<td><code>/api/enums</code></td>
+<td><code>getAll</code></td>
+</tr>
+</tbody></table>
+<h3>6.4 Pages — Employee</h3>
+<h4><code>LoginPage.jsx</code></h4>
+<ul>
+<li>Email + password form with role-based redirect after login.</li>
+<li>Renders error toasts on invalid credentials.</li>
+</ul>
+<h4><code>DashboardPage.jsx</code></h4>
+<ul>
+<li>Calls <code>dashboardAPI.getEmployee()</code>.</li>
+<li>Shows stat cards (leave balance, open tickets, upcoming appointments) and recent activity.</li>
+</ul>
+<h4><code>LeavesPage.jsx</code></h4>
+<ul>
+<li>Lists the logged-in employee&#39;s leave requests with tab filtering (All / Pending / Approved / Rejected).</li>
+<li><strong>Apply Leave modal</strong>: Leave type fetched from <code>enumsAPI</code>, start/end date pickers, auto-calculated duration, reason textarea.</li>
+<li>Allows cancellation of <code>Pending</code> leaves.</li>
+</ul>
+<h4><code>TicketsPage.jsx</code></h4>
+<ul>
+<li>Lists the employee&#39;s HR tickets, clickable for a detail/comment modal.</li>
+<li><strong>New Ticket modal</strong>: category and priority lists fetched from <code>enumsAPI</code>.</li>
+<li>Employees can add comments on their own tickets.</li>
+</ul>
+<h4><code>AppointmentsPage.jsx</code></h4>
+<ul>
+<li><strong>3-step booking wizard</strong>:<ol>
+<li>Choose a counselor (fetched from <code>/api/counselors</code>).</li>
+<li>Pick session type (from <code>enumsAPI</code>), mode (from <code>enumsAPI</code>), date, and time slot (from selected counselor&#39;s <code>slots</code> array).</li>
+<li>Review &amp; confirm booking summary.</li>
+</ol>
+</li>
+<li>Shows upcoming and completed sessions separately.</li>
+</ul>
+<h4><code>ResourcesPage.jsx</code></h4>
+<ul>
+<li>Fetches resources from <code>/api/resources</code>.</li>
+<li>Category filter buttons (<code>All</code>, <code>Wellness</code>, <code>Mental Health</code>, <code>HR Policy</code>).</li>
+<li>Displays article cards with type badge, read-time, tags, and featured flag.</li>
+</ul>
+<h3>6.5 Pages — Admin</h3>
+<h4><code>AdminDashboard.jsx</code></h4>
+<ul>
+<li>Calls <code>dashboardAPI.getAdmin()</code>.</li>
+<li>Organisation-wide stats: total employees, pending leaves, open tickets, today&#39;s appointments.</li>
+<li>Charts powered by Recharts.</li>
+</ul>
+<h4><code>EmployeesPage.jsx</code></h4>
+<ul>
+<li>Full CRUD for employees (admin only).</li>
+<li>Department and role dropdowns fetched from <code>enumsAPI</code>.</li>
+<li>Search by name, email, or department.</li>
+</ul>
+<h4><code>AdminLeavesPage.jsx</code></h4>
+<ul>
+<li>Tab view: Pending / Approved / Rejected.</li>
+<li>Approve / Reject action opens a modal to add an optional review note.</li>
+<li>Calls <code>leavesAPI.update(id, { status, reviewedBy, reviewNote })</code>.</li>
+</ul>
+<h4><code>AdminTicketsPage.jsx</code></h4>
+<ul>
+<li>Table of all tickets with inline status <code>&lt;select&gt;</code> (options from <code>enumsAPI</code>).</li>
+<li>Click row to open detail modal with full conversation thread and admin comment box.</li>
+</ul>
+<h4><code>AdminAppointmentsPage.jsx</code></h4>
+<ul>
+<li>Lists all employee appointments with status update capability.</li>
+</ul>
+<h4><code>AnnouncementsPage.jsx</code></h4>
+<ul>
+<li>Create and delete organisation-wide announcements (stored in <code>db.json</code>).</li>
+<li>Priority badge system (<code>high</code>, <code>medium</code>, <code>low</code>).</li>
+</ul>
+<h3>6.6 Components &amp; Layouts</h3>
+<h4><code>AppLayout.jsx</code></h4>
+<ul>
+<li>Shell layout used by all protected routes.</li>
+<li>Renders <code>&lt;Sidebar&gt;</code>, a top bar (logo + notification bell + avatar), and <code>&lt;Outlet&gt;</code> for the active page.</li>
+<li>Hosts the <code>&lt;Toaster&gt;</code> from <code>react-hot-toast</code>.</li>
+</ul>
+<h4><code>Sidebar.jsx</code></h4>
+<ul>
+<li>Role-aware navigation: shows employee links for <code>employee</code>, admin links for <code>admin</code>.</li>
+<li>Mobile-responsive with an overlay drawer (controlled by <code>mobileOpen</code> state passed from <code>AppLayout</code>).</li>
+<li>Active link highlighted via <code>NavLink</code>.</li>
+</ul>
+<hr>
+<h2>7. Backend Architecture</h2>
+<h3>7.1 Server Entry Point</h3>
+<p><a href="file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/backend/server.js"><code>backend/server.js</code></a> — responsibilities:</p>
+<ol>
+<li>Loads <code>.env</code> via <code>dotenv</code>.</li>
+<li>Configures Express middleware: CORS (allowed origins: 3000 &amp; 5173), JSON body parser, request logger.</li>
+<li>Mounts all Mongoose-backed API routers under <code>/api/*</code>.</li>
+<li>Serves flat-file reference data from <code>db.json</code> (counselors, resources, announcements, attendance, enums).</li>
+<li>Connects to MongoDB then starts listening on <code>PORT</code> (default 9000).</li>
+<li>Handles graceful shutdown on <code>SIGINT</code>.</li>
+</ol>
+<h3>7.2 Middleware</h3>
+<h4><code>userAuthorization</code> (<a href="file:///c:/Users/arshad/OneDrive/Documents/MERN/main%20project/backend/middleware/userAuthorization.js"><code>middleware/userAuthorization.js</code></a>)</h4>
+<p>Reads <code>Authorization: Bearer &lt;token&gt;</code> header, verifies the JWT, fetches the user from MongoDB, and attaches to <code>req</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>req.user</code></td>
+<td>Mongoose doc</td>
+<td>Full user (without <code>password</code>/<code>refreshToken</code>)</td>
+</tr>
+<tr>
+<td><code>req.userId</code></td>
+<td>String</td>
+<td>User&#39;s <code>_id</code> as string</td>
+</tr>
+<tr>
+<td><code>req.role</code></td>
+<td>String</td>
+<td><code>&quot;employee&quot;</code> or <code>&quot;admin&quot;</code></td>
+</tr>
+</tbody></table>
+<p>Returns <code>401</code> if no token or if user not found; <code>403</code> if token is invalid; <code>401</code> with specific message if token is expired.</p>
+<h4><code>adminOnly</code></h4>
+<p>Must be chained <strong>after</strong> <code>userAuthorization</code>. Returns <code>403</code> if <code>req.role !== &#39;admin&#39;</code>.</p>
+<h3>7.3 Database Schemas</h3>
+<p>See <a href="#11-data-models-schemas">Section 11</a> for full field-level detail.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Collection</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>User</code></td>
+<td><code>users</code></td>
+<td><code>schema/userSchema.js</code></td>
+</tr>
+<tr>
+<td><code>Leave</code></td>
+<td><code>leaves</code></td>
+<td><code>schema/leaveSchema.js</code></td>
+</tr>
+<tr>
+<td><code>HRTicket</code></td>
+<td><code>hrtickets</code></td>
+<td><code>schema/ticketSchema.js</code></td>
+</tr>
+<tr>
+<td><code>Appointment</code></td>
+<td><code>appointments</code></td>
+<td><code>schema/appointmentSchema.js</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. API Reference</h2>
+<blockquote>
+<p>All protected routes require <code>Authorization: Bearer &lt;accessToken&gt;</code> header.<br>Legend: 🔓 Public · 🔐 Protected (any role) · 👑 Admin only</p>
+</blockquote>
+<h3>8.1 Authentication</h3>
+<p>Base path: <code>/api/auth</code></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/register</code></td>
+<td>🔓</td>
+<td>Create a new user account</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/login</code></td>
+<td>🔓</td>
+<td>Login; returns <code>accessToken</code>, <code>refreshToken</code>, <code>user</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/refresh</code></td>
+<td>🔓</td>
+<td>Exchange refresh token for new token pair</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/logout</code></td>
+<td>🔐</td>
+<td>Invalidates refresh token in DB</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/me</code></td>
+<td>🔐</td>
+<td>Returns current user&#39;s profile</td>
+</tr>
+</tbody></table>
+<p><strong>POST <code>/api/auth/register</code></strong> — Request body:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;John Smith&quot;,
+  &quot;email&quot;: &quot;john@company.com&quot;,
+  &quot;password&quot;: &quot;secret123&quot;,
+  &quot;role&quot;: &quot;employee&quot;,
+  &quot;department&quot;: &quot;IT&quot;,
+  &quot;phone&quot;: &quot;+91 9876543210&quot;
+}
+</code></pre>
+<p><strong>POST <code>/api/auth/login</code></strong> — Request body:</p>
+<pre><code class="language-json">{ &quot;email&quot;: &quot;john@company.com&quot;, &quot;password&quot;: &quot;secret123&quot; }
+</code></pre>
+<p>Response:</p>
+<pre><code class="language-json">{
+  &quot;message&quot;: &quot;Login successful.&quot;,
+  &quot;accessToken&quot;: &quot;&lt;jwt&gt;&quot;,
+  &quot;refreshToken&quot;: &quot;&lt;jwt&gt;&quot;,
+  &quot;user&quot;: { &quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;John Smith&quot;, &quot;role&quot;: &quot;employee&quot;, ... }
+}
+</code></pre>
+<p><strong>POST <code>/api/auth/refresh</code></strong> — Request body:</p>
+<pre><code class="language-json">{ &quot;refreshToken&quot;: &quot;&lt;refresh-jwt&gt;&quot; }
+</code></pre>
+<p>Response:</p>
+<pre><code class="language-json">{ &quot;accessToken&quot;: &quot;&lt;new-jwt&gt;&quot;, &quot;refreshToken&quot;: &quot;&lt;new-refresh-jwt&gt;&quot; }
+</code></pre>
+<hr>
+<h3>8.2 Users</h3>
+<p>Base path: <code>/api/users</code> — all routes 🔐</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>👑</td>
+<td>Get all users</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Get user by ID (own profile or admin)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/</code></td>
+<td>👑</td>
+<td>Create a new employee</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Update user (own or admin)</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/:id/leave-balance</code></td>
+<td>👑</td>
+<td>Update leave balance</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/:id</code></td>
+<td>👑</td>
+<td>Delete employee</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>8.3 Leaves</h3>
+<p>Base path: <code>/api/leaves</code> — all routes 🔐</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>🔐</td>
+<td>Get leaves. Employees see own; admin sees all. Query: <code>?status=&amp;employeeId=</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Get leave by ID</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/</code></td>
+<td>🔐</td>
+<td>Apply for leave</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/:id/review</code></td>
+<td>👑</td>
+<td>Approve or reject a leave</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Cancel own pending leave</td>
+</tr>
+</tbody></table>
+<p><strong>POST <code>/api/leaves</code></strong> — Request body:</p>
+<pre><code class="language-json">{
+  &quot;employeeId&quot;: &quot;&lt;userId&gt;&quot;,
+  &quot;employeeName&quot;: &quot;John Smith&quot;,
+  &quot;department&quot;: &quot;IT&quot;,
+  &quot;type&quot;: &quot;Annual Leave&quot;,
+  &quot;startDate&quot;: &quot;2026-06-10&quot;,
+  &quot;endDate&quot;: &quot;2026-06-12&quot;,
+  &quot;reason&quot;: &quot;Family vacation&quot;
+}
+</code></pre>
+<blockquote>
+<p><code>days</code> is auto-calculated by the pre-save hook.</p>
+</blockquote>
+<p><strong>PUT <code>/api/leaves/:id/review</code></strong> — Request body:</p>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;Approved&quot;,
+  &quot;reviewedBy&quot;: &quot;Admin User&quot;,
+  &quot;reviewNote&quot;: &quot;Enjoy your vacation!&quot;
+}
+</code></pre>
+<hr>
+<h3>8.4 HR Tickets</h3>
+<p>Base path: <code>/api/tickets</code> — all routes 🔐</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>🔐</td>
+<td>Get tickets. Employees see own; admin sees all. Query: <code>?status=&amp;priority=&amp;employeeId=</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Get ticket by ID</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/</code></td>
+<td>🔐</td>
+<td>Create a new ticket</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/:id</code></td>
+<td>👑</td>
+<td>Update ticket (status, assignee)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/:id/comments</code></td>
+<td>🔐</td>
+<td>Add comment to ticket</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Delete ticket</td>
+</tr>
+</tbody></table>
+<p><strong>POST <code>/api/tickets</code></strong> — Request body:</p>
+<pre><code class="language-json">{
+  &quot;employeeId&quot;: &quot;&lt;userId&gt;&quot;,
+  &quot;employeeName&quot;: &quot;John Smith&quot;,
+  &quot;department&quot;: &quot;IT&quot;,
+  &quot;category&quot;: &quot;Payroll&quot;,
+  &quot;subject&quot;: &quot;Salary slip not received&quot;,
+  &quot;description&quot;: &quot;I have not received my April salary slip via email.&quot;,
+  &quot;priority&quot;: &quot;High&quot;
+}
+</code></pre>
+<p><strong>POST <code>/api/tickets/:id/comments</code></strong> — Request body:</p>
+<pre><code class="language-json">{ &quot;author&quot;: &quot;John Smith&quot;, &quot;text&quot;: &quot;Any update on this?&quot; }
+</code></pre>
+<hr>
+<h3>8.5 Appointments</h3>
+<p>Base path: <code>/api/appointments</code> — all routes 🔐</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>🔐</td>
+<td>Get appointments. Employees see own; admin sees all. Query: <code>?status=&amp;employeeId=</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Get appointment by ID</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/</code></td>
+<td>🔐</td>
+<td>Book a new appointment</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/:id</code></td>
+<td>👑</td>
+<td>Update appointment status (<code>Confirmed</code>, <code>Completed</code>)</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/:id</code></td>
+<td>🔐</td>
+<td>Cancel appointment</td>
+</tr>
+</tbody></table>
+<p><strong>POST <code>/api/appointments</code></strong> — Request body:</p>
+<pre><code class="language-json">{
+  &quot;employeeId&quot;: &quot;&lt;userId&gt;&quot;,
+  &quot;employeeName&quot;: &quot;John Smith&quot;,
+  &quot;counselorName&quot;: &quot;Dr. Priya Menon&quot;,
+  &quot;counselorSpecialty&quot;: &quot;Mental Health Coach&quot;,
+  &quot;date&quot;: &quot;2026-06-15&quot;,
+  &quot;time&quot;: &quot;10:00 AM&quot;,
+  &quot;type&quot;: &quot;Mental Wellness&quot;,
+  &quot;mode&quot;: &quot;Video Call&quot;,
+  &quot;notes&quot;: &quot;Stress management session&quot;
+}
+</code></pre>
+<hr>
+<h3>8.6 Dashboard</h3>
+<p>Base path: <code>/api/dashboard</code> — all routes 🔐</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Auth</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/employee</code></td>
+<td>🔐</td>
+<td>Employee dashboard stats &amp; recent activity</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/admin</code></td>
+<td>👑</td>
+<td>Organisation-wide analytics</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>8.7 Static / Reference Data</h3>
+<p>Served directly from <code>server.js</code> using <code>db.json</code>. <strong>No auth required.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/counselors</code></td>
+<td>All wellness counselors</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/resources</code></td>
+<td>Resources (optional <code>?category=</code> filter)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/announcements</code></td>
+<td>All announcements (newest first)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/announcements</code></td>
+<td>Create announcement</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/announcements/:id</code></td>
+<td>Delete announcement</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/attendance</code></td>
+<td>Attendance records (optional <code>?employeeId=</code>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/enums</code></td>
+<td>All dropdown option lists</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/health</code></td>
+<td>Server health check</td>
+</tr>
+</tbody></table>
+<p><strong>GET <code>/api/enums</code></strong> — Response:</p>
+<pre><code class="language-json">{
+  &quot;appointmentTypes&quot;:  [&quot;Mental Wellness&quot;, &quot;Nutrition Counseling&quot;, &quot;Fitness Assessment&quot;, &quot;Stress Management&quot;, &quot;General Wellness&quot;],
+  &quot;appointmentModes&quot;:  [&quot;Video Call&quot;, &quot;In-Person&quot;, &quot;Phone Call&quot;],
+  &quot;leaveTypes&quot;:        [&quot;Annual Leave&quot;, &quot;Sick Leave&quot;, &quot;Casual Leave&quot;, &quot;Maternity Leave&quot;, &quot;Paternity Leave&quot;, &quot;Emergency Leave&quot;],
+  &quot;ticketCategories&quot;:  [&quot;Payroll&quot;, &quot;IT Support&quot;, &quot;Benefits&quot;, &quot;Onboarding&quot;, &quot;Policy Clarification&quot;, &quot;Workplace Issue&quot;, &quot;Other&quot;],
+  &quot;ticketPriorities&quot;:  [&quot;Low&quot;, &quot;Medium&quot;, &quot;High&quot;],
+  &quot;ticketStatuses&quot;:    [&quot;Open&quot;, &quot;In Progress&quot;, &quot;Resolved&quot;],
+  &quot;departments&quot;:       [&quot;IT&quot;, &quot;HR&quot;, &quot;Finance&quot;, &quot;Marketing&quot;, &quot;Operations&quot;, &quot;Administration&quot;],
+  &quot;roles&quot;:             [&quot;employee&quot;, &quot;admin&quot;]
+}
+</code></pre>
+<hr>
+<h2>9. Authentication Flow</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Browser
+    participant Frontend
+    participant Backend
+    participant MongoDB
+
+    Browser-&gt;&gt;Frontend: Submit login form
+    Frontend-&gt;&gt;Backend: POST /api/auth/login
+    Backend-&gt;&gt;MongoDB: Find user by email
+    MongoDB--&gt;&gt;Backend: User document
+    Backend-&gt;&gt;Backend: bcrypt.compare(password, hash)
+    Backend-&gt;&gt;Backend: Sign accessToken (15m) + refreshToken (7d)
+    Backend-&gt;&gt;MongoDB: Save refreshToken to user
+    Backend--&gt;&gt;Frontend: { accessToken, refreshToken, user }
+    Frontend-&gt;&gt;Browser: Store tokens in localStorage
+
+    Note over Browser,Backend: Later — making a protected API call
+
+    Browser-&gt;&gt;Frontend: User action
+    Frontend-&gt;&gt;Backend: GET /api/leaves (Bearer accessToken)
+    Backend-&gt;&gt;Backend: Verify JWT → attach req.user
+    Backend--&gt;&gt;Frontend: Data response
+
+    Note over Browser,Backend: Access token expires
+
+    Frontend-&gt;&gt;Backend: Any request → 401
+    Frontend-&gt;&gt;Backend: POST /api/auth/refresh { refreshToken }
+    Backend-&gt;&gt;MongoDB: Verify refreshToken matches stored
+    Backend--&gt;&gt;Frontend: { new accessToken, new refreshToken }
+    Frontend-&gt;&gt;Backend: Retry original request with new token
+</code></pre>
+<hr>
+<h2>10. Role &amp; Permission Model</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Employee</th>
+<th>Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View own profile</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View all users</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Create / delete users</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Apply for leave</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View own leaves</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View all leaves</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Approve / reject leaves</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Create HR ticket</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View own tickets</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View all tickets</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Update ticket status</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Comment on ticket</td>
+<td>✅ (own)</td>
+<td>✅ (any)</td>
+</tr>
+<tr>
+<td>Book appointment</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View own appointments</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>View all appointments</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Confirm / complete appointment</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Access admin dashboard</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Manage announcements</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>11. Data Models (Schemas)</h2>
+<h3>User</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Min 2 chars</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Unique, lowercased, validated</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Hashed with bcrypt (12 rounds); min 6 chars</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>String</td>
+<td>—</td>
+<td><code>employee</code> (default) | <code>admin</code></td>
+</tr>
+<tr>
+<td><code>department</code></td>
+<td>String</td>
+<td>—</td>
+<td>Enum: IT, HR, Finance, Marketing, Operations, Administration</td>
+</tr>
+<tr>
+<td><code>avatar</code></td>
+<td>String</td>
+<td>—</td>
+<td>Auto-generated initials from name (pre-save hook)</td>
+</tr>
+<tr>
+<td><code>phone</code></td>
+<td>String</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>joinDate</code></td>
+<td>String</td>
+<td>—</td>
+<td>ISO date string; defaults to today</td>
+</tr>
+<tr>
+<td><code>leaveBalance.annual</code></td>
+<td>Number</td>
+<td>—</td>
+<td>Default 20</td>
+</tr>
+<tr>
+<td><code>leaveBalance.sick</code></td>
+<td>Number</td>
+<td>—</td>
+<td>Default 10</td>
+</tr>
+<tr>
+<td><code>leaveBalance.casual</code></td>
+<td>Number</td>
+<td>—</td>
+<td>Default 5</td>
+</tr>
+<tr>
+<td><code>refreshToken</code></td>
+<td>String</td>
+<td>—</td>
+<td>Stored refresh JWT; <code>null</code> when logged out</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto (timestamps)</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto (timestamps)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><code>toSafeJSON()</code> strips <code>password</code> and <code>refreshToken</code> from API responses.</p>
+</blockquote>
+<hr>
+<h3>Leave</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>employeeId</code></td>
+<td>ObjectId (ref User)</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>employeeName</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Denormalised for display</td>
+</tr>
+<tr>
+<td><code>department</code></td>
+<td>String</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Enum — see <a href="#13-enum--dropdown-reference">Section 13</a></td>
+</tr>
+<tr>
+<td><code>startDate</code></td>
+<td>String</td>
+<td>✅</td>
+<td>YYYY-MM-DD; validated</td>
+</tr>
+<tr>
+<td><code>endDate</code></td>
+<td>String</td>
+<td>✅</td>
+<td>YYYY-MM-DD; must be ≥ startDate</td>
+</tr>
+<tr>
+<td><code>days</code></td>
+<td>Number</td>
+<td>—</td>
+<td>Auto-calculated by pre-save hook</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Min 5 chars</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>String</td>
+<td>—</td>
+<td><code>Pending</code> (default) | <code>Approved</code> | <code>Rejected</code></td>
+</tr>
+<tr>
+<td><code>reviewedBy</code></td>
+<td>String</td>
+<td>—</td>
+<td>Admin name</td>
+</tr>
+<tr>
+<td><code>reviewNote</code></td>
+<td>String</td>
+<td>—</td>
+<td>Optional review comment</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>HRTicket</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>employeeId</code></td>
+<td>ObjectId (ref User)</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>employeeName</code></td>
+<td>String</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>department</code></td>
+<td>String</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Enum — see <a href="#13-enum--dropdown-reference">Section 13</a></td>
+</tr>
+<tr>
+<td><code>subject</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Min 5 chars</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Min 10 chars</td>
+</tr>
+<tr>
+<td><code>priority</code></td>
+<td>String</td>
+<td>—</td>
+<td><code>Low</code> | <code>Medium</code> (default) | <code>High</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>String</td>
+<td>—</td>
+<td><code>Open</code> (default) | <code>In Progress</code> | <code>Resolved</code></td>
+</tr>
+<tr>
+<td><code>assignedTo</code></td>
+<td>String</td>
+<td>—</td>
+<td>Admin name</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td>[Comment]</td>
+<td>—</td>
+<td>Array of <code>{ author, text, time }</code></td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Appointment</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>employeeId</code></td>
+<td>ObjectId (ref User)</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>employeeName</code></td>
+<td>String</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>counselorName</code></td>
+<td>String</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>counselorSpecialty</code></td>
+<td>String</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>String</td>
+<td>✅</td>
+<td>YYYY-MM-DD; validated</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>String</td>
+<td>✅</td>
+<td>e.g., <code>&quot;10:00 AM&quot;</code></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Enum — see <a href="#13-enum--dropdown-reference">Section 13</a></td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>String</td>
+<td>✅</td>
+<td>Enum — see <a href="#13-enum--dropdown-reference">Section 13</a></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>String</td>
+<td>—</td>
+<td><code>Pending</code> (default) | <code>Confirmed</code> | <code>Completed</code> | <code>Cancelled</code></td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>String</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>Date</td>
+<td>—</td>
+<td>Auto</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>12. Frontend ↔ Backend Data Flow</h2>
+<pre><code class="language-mermaid">graph TD
+    A[React Page] --&gt;|import| B[api.js — enumsAPI / domainAPI]
+    B --&gt;|axios + Bearer token| C[Vite Proxy :3000/api/*]
+    C --&gt;|forwards to| D[Express :9000]
+    D --&gt;|userAuthorization middleware| E{JWT valid?}
+    E --&gt;|No| F[401 / 403 response]
+    E --&gt;|Yes| G[Route Handler Function]
+    G --&gt;|Mongoose| H[(MongoDB)]
+    H --&gt;|documents| G
+    G --&gt;|JSON response| A
+    A --&gt;|setState| I[React UI re-renders]
+</code></pre>
+<h3>Enum pattern (all dropdown pages)</h3>
+<p>All pages that render <code>&lt;select&gt;</code> dropdowns call <code>enumsAPI.getAll()</code> in parallel with their primary data fetch using <code>Promise.all</code>. This means <strong>no extra round-trip cost</strong> — the enum data arrives at the same time as the page data.</p>
+<pre><code class="language-js">// Example from LeavesPage
+const [res, e] = await Promise.all([
+  leavesAPI.getAll({ employeeId: user.id }),
+  enumsAPI.getAll(),
+]);
+setLeaves(res.data);
+setLeaveTypes(e.data.leaveTypes || []);
+</code></pre>
+<hr>
+<h2>13. Enum / Dropdown Reference</h2>
+<p>All values below are served by <code>GET /api/enums</code> and can be changed centrally in <code>backend/server.js</code> without touching any frontend file.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>appointmentTypes</code></td>
+<td>Mental Wellness, Nutrition Counseling, Fitness Assessment, Stress Management, General Wellness</td>
+</tr>
+<tr>
+<td><code>appointmentModes</code></td>
+<td>Video Call, In-Person, Phone Call</td>
+</tr>
+<tr>
+<td><code>leaveTypes</code></td>
+<td>Annual Leave, Sick Leave, Casual Leave, Maternity Leave, Paternity Leave, Emergency Leave</td>
+</tr>
+<tr>
+<td><code>ticketCategories</code></td>
+<td>Payroll, IT Support, Benefits, Onboarding, Policy Clarification, Workplace Issue, Other</td>
+</tr>
+<tr>
+<td><code>ticketPriorities</code></td>
+<td>Low, Medium, High</td>
+</tr>
+<tr>
+<td><code>ticketStatuses</code></td>
+<td>Open, In Progress, Resolved</td>
+</tr>
+<tr>
+<td><code>departments</code></td>
+<td>IT, HR, Finance, Marketing, Operations, Administration</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>employee, admin</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>[!TIP]<br>To add a new leave type or department, update the <code>appointmentTypes</code> / <code>leaveTypes</code> / <code>departments</code> arrays inside the <code>/api/enums</code> handler in <code>backend/server.js</code>. The change will immediately reflect across all dropdowns in the frontend with no code changes required.</p>
+</blockquote>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- PrismJS scripts for code highlighting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+  <!-- Mermaid.js for Rendering Diagrams -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ 
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true }
+    });
+  </script>
+
+  <!-- Custom JS to manage active sidebar link on scroll & map GFM elements -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Map GitHub markdown custom blocks to beautiful alert styled divs
+      const blockquotes = document.querySelectorAll('blockquote');
+      blockquotes.forEach(bq => {
+        const text = bq.innerHTML;
+        if (text.includes('[!CAUTION]')) {
+          bq.className = 'alert-caution';
+          bq.innerHTML = text.replace('[!CAUTION]', '<strong>⚠️ CAUTION:</strong>');
+        } else if (text.includes('[!TIP]')) {
+          bq.className = 'alert-tip';
+          bq.innerHTML = text.replace('[!TIP]', '<strong>💡 TIP:</strong>');
+        }
+      });
+
+      // Simple active link highlight on scroll
+      const sections = document.querySelectorAll('h2');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          if (pageYOffset >= sectionTop - 150) {
+            current = section.getAttribute('id');
+          }
+        });
+
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + current) {
+            link.classList.add('active');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
